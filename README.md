@@ -1,0 +1,2 @@
+# MultyLayer-Perceptron-mnist-dataset-training-MPI-Parallelization
+This repository contains a C++ implementation of Multilayer Perceptron (MLP) training on the MNIST grayscale image dataset, developed with a primary focus on parallelization rather than model accuracy.  The project includes two versions of the training pipeline:  A fully sequential baseline implementation  An MPI-parallelize version 
