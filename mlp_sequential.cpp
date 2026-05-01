@@ -10,7 +10,7 @@ using namespace std;
 using namespace std::chrono;
 
 //////////////////////////////////////////////////////////////
-// ACTIVATION FUNCTIONS
+// AKTIVACIONE FUNKCIJE
 //////////////////////////////////////////////////////////////
 
 double relu(double x) { return x > 0 ? x : 0; }
@@ -33,7 +33,7 @@ vector<double> softmax(const vector<double>& z) {
 }
 
 //////////////////////////////////////////////////////////////
-// MLP CLASS
+// MLP KLASA
 //////////////////////////////////////////////////////////////
 
 class MLP {
@@ -46,7 +46,7 @@ private:
 public:
 
     //////////////////////////////////////////////////////////
-    // Construcotr
+    // KONSTRUKTOR
     //////////////////////////////////////////////////////////
 
     MLP(const vector<int>& layers_, double learning_rate)
@@ -89,7 +89,7 @@ public:
                     z[i] += W[l][i][j] * activations[l][j];
             }
 
-            zs.push_back(z);
+            zs.push_back(z); 
 
             vector<double> a(layers[l + 1]);
 
@@ -106,7 +106,7 @@ public:
     }
 
     //////////////////////////////////////////////////////////
-    // MINI-BATCH TRAINING
+    // MINI-BATCH TRENING
     //////////////////////////////////////////////////////////
 
     void train_epoch(const vector<vector<double>>& X,
@@ -119,7 +119,7 @@ public:
 
             int batch_end = min(batch_start + batch_size, n);
 
-            // Gradients accumulated per batch
+            // Gradijenti akumulirani po batch-u
             vector<vector<vector<double>>> dW = W;
             vector<vector<double>> db = b;
 
@@ -130,7 +130,7 @@ public:
                 fill(db[l].begin(), db[l].end(), 0.0);
             }
 
-            // Go through batch
+            // Prolaz kroz batch
             for (int sample = batch_start; sample < batch_end; sample++) {
 
                 vector<vector<double>> activations;
@@ -167,7 +167,7 @@ public:
                 }
             }
 
-            // Update weights after batch
+            // Update težina nakon batch-a
             int current_batch_size = batch_end - batch_start;
 
             for (size_t l = 0; l < W.size(); l++)
@@ -179,7 +179,7 @@ public:
     }
 
     //////////////////////////////////////////////////////////
-    // ACCURACY FUNCTION
+    // ACCURACY FUNKCIJA
     //////////////////////////////////////////////////////////
 
     double accuracy(const vector<vector<double>>& X,
@@ -207,7 +207,7 @@ public:
 };
 
 //////////////////////////////////////////////////////////
-// REVERS_INT FUNCTION
+// REVERS_INT FUNKCIJA
 //////////////////////////////////////////////////////////
 
 int reverse_int(int i) {
@@ -223,7 +223,7 @@ int reverse_int(int i) {
 }
 
 //////////////////////////////////////////////////////////
-// LOAD_MMIST_IMAGES FUNCTION
+// LOAD_MMIST_IMAGES FUNKCIJA
 //////////////////////////////////////////////////////////
 
 vector<vector<double>> load_mnist_images(const string& filename) {
@@ -268,7 +268,7 @@ vector<vector<double>> load_mnist_images(const string& filename) {
 
 
 //////////////////////////////////////////////////////////
-// LOAD_MMIST_LABES FUNCTION
+// LOAD_MMIST_LABES FUNKCIJA
 //////////////////////////////////////////////////////////
 vector<vector<double>> load_mnist_labels(const string& filename) {
 
@@ -303,7 +303,7 @@ vector<vector<double>> load_mnist_labels(const string& filename) {
 
 
 //////////////////////////////////////////////////////////
-// MAIN FUNCTION
+// MAIN FUNKCIJA
 //////////////////////////////////////////////////////////
 
 int main() {
@@ -320,7 +320,7 @@ int main() {
     int batch_size = 32;
     double lr = 0.01;
 
-    // Network Architectures -> SMALL, MEDIUM & LARGE
+    // Definisane arhitekture za poređenje
     vector<pair<string, vector<int>>> architectures = {
         {"SMALL",  {784, 64, 10}},
         {"MEDIUM", {784, 128, 64, 10}},
@@ -375,3 +375,6 @@ int main() {
 
     return 0;
 }
+
+
+

@@ -1,0 +1,58 @@
+1. Uvod:
+- Sekvencijalna verzija trenira neuronsku mrezu na jednom procesoru
+- Parelelna verzija koristi MPI biblioteku kako bi se deo treniranja mreze podelio na vise procesora. Dataset se
+deli na vise procesora, gde svaki radi na svom delu podataka. Nakon svakog mini-batcha(u mom kodu je jedan mali batch 32 slike), procesi razmenjuju gradijente(funkcija koja kaze za koliko je potrebno promeniti tezine, da bi se greska
+smanjila) 
+
+2. Podela podataka:
+- Dataset se deli ravnomerno medju procesima:
+int local_n = total_train / size;
+int start = rank * local_n;
+int end = (rank == size - 1) ? total_train : start + local_n;
+
+- Svaki proces dobija razlicit podskup podataka:
+vector<vector<double>> X_local(X_all.begin() + start, X_all.begin() + end);
+vector<vector<double>> Y_local(Y_all.begin() + start, Y_all.begin() + end);
+
+- Svi procesi krecu od istih pocetnih tezina:
+mt19937 gen(42); (fiksan seed, garantuje istu inicijalizaciju)
+
+3. Proces treniranja:
+- Svaki proces radi forward pass, racuna gresku, racuna gradijente. Ali samo nad svojim podskupom podataka
+
+4. Sinhronizacija gradijenata sa MPI_Allreduce:
+- Kada svaki proces izracuna svoje gradijente, oni se sabiraju sa:
+MPI_Allreduce(MPI_IN_PLACE,
+              dW[l][i].data(),
+              dW[l][i].size(),
+              MPI_DOUBLE,
+              MPI_SUM,
+              MPI_COMM_WORLD);
+- Slicno i za bias-e:
+MPI_Allreduce(MPI_IN_PLACE,
+              db[l].data(),
+              db[l].size(),
+              MPI_DOUBLE,
+              MPI_SUM,
+              MPI_COMM_WORLD);
+ 
+ 5. Merenje vremena:
+ - Koristi se MPI_Barrier(MPI_COMM_WORLD); pre i posle treninga, kako bi svi procesi poceli i zavrsili zajedno proces
+ treniranja. 
+-Merenje se radi sa C++-ovim std::chrono
+- auto t1 = high_resolution_clock::now();: Uzima trenutni vremenski trenutak pre pocetka epohe.
+- auto t2 = high_resolution_clock::now();: Uzima trenutak nakon sto je trening zavrsen.
+- duration_cast<milliseconds>(t2 - t1).count(): Izračunava razliku između ta dva trenutka i pretvara je u milisekunde.
+- Iako svi procesi mere vreme, ispis se vrsi samo unutar if (rank == 0), tj. procesora 0
+
+6. Krataki zakljucci o rezultatima:
+- Posto je neophodno da svi procesi iskomuniciraju svoje izracunate gradijente, to znaci da je proces komunikacije
+duzi i optereceniji sto vise procesora ima u sistemu
+- Sto je batch_size veci, to ce se manje vremena trositi na komuniakciju, ali ce accuracy biti manji
+- MINST dataset je mali, pa je prihvatljivo da ga svaki proces ocita iz RAM-a. Ali kod vecih datasetova bi
+bolje bilo da ga procesor 0 ocita i sa scatter funkcijom razdeli svim ostalim
+- MPI_ALLREDUCE salje svim procesima promene gradijenta i bias-a. OVo se najskuplji deo koda, alternativa bi bila
+da se salje samo "master" procesu koji bi dalje distribuirao podatke, ali bi se onda stvorilo "usko grlo" kod tog 
+procesora
+ 
+

@@ -1,0 +1,66 @@
+veljko@veljko-VirtualBox:~/Desktop/mps/projekat1$  g++ -O3 mlp_sequential.cpp -o mlp_sequential
+veljko@veljko-VirtualBox:~/Desktop/mps/projekat1$ ./mlp_sequential
+Loading MNIST...
+
+==============================
+ SEQUENTIAL MLP BENCHMARK
+==============================
+
+Architecture: SMALL
+Layers: 784 64 10
+
+Epoch 1 | Time: 3831 ms | Accuracy: 85 %
+Epoch 2 | Time: 3774 ms | Accuracy: 89.38 %
+Epoch 3 | Time: 3772 ms | Accuracy: 90.65 %
+
+Average epoch time: 3792.33 ms
+
+-----------------------------------
+
+Architecture: MEDIUM
+Layers: 784 128 64 10
+
+Epoch 1 | Time: 8831 ms | Accuracy: 23.95 %
+Epoch 2 | Time: 28780 ms | Accuracy: 29.68 %
+Epoch 3 | Time: 30387 ms | Accuracy: 77.8 %
+
+Average epoch time: 22666 ms
+
+-----------------------------------
+
+Architecture: LARGE
+Layers: 784 256 128 64 10
+
+Epoch 1 | Time: 20740 ms | Accuracy: 10.66 %
+Epoch 2 | Time: 21071 ms | Accuracy: 12.29 %
+Epoch 3 | Time: 22345 ms | Accuracy: 16.54 %
+
+Average epoch time: 21385.3 ms
+
+-----------------------------------
+
+
+
+
+
+veljko@veljko-VirtualBox:~/Desktop/mps/projekat1$ mpic++ -O3 -o mlp_mpi mlp_mpi.cpp
+veljko@veljko-VirtualBox:~/Desktop/mps/projekat1$ mpirun -np 4 ./mlp_mpi
+MPI Training starting with 4 processes...
+
+Architecture: SMALL
+Epoch 1 | Time: 2954 ms | Accuracy: 85.4%
+Epoch 2 | Time: 3040 ms | Accuracy: 89.34%
+Epoch 3 | Time: 3199 ms | Accuracy: 90.63%
+
+Architecture: MEDIUM
+Epoch 1 | Time: 8847 ms | Accuracy: 11.35%
+Epoch 2 | Time: 12629 ms | Accuracy: 59.92%
+Epoch 3 | Time: 11009 ms | Accuracy: 80.85%
+
+Architecture: LARGE
+Epoch 1 | Time: 23758 ms | Accuracy: 11.35%
+Epoch 2 | Time: 23589 ms | Accuracy: 11.35%
+Epoch 3 | Time: 23714 ms | Accuracy: 11.35%
+
+
+Zakljucak: Zbog velike komunikacije izmedju procesora, ova implementacija i nije bas povoljna za velike mreze, ali za manje mreze dostize ubrzanje od oko n/2 puta za n procesora (naravno, smanjenjem broja procesora se povecava i ubrzanje na vecim mrezama, ali smanjuje na manjim)
